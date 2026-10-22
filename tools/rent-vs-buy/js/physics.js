@@ -466,6 +466,9 @@
     });
 
     const f = result.final;
+    const initOwnerCash =
+      result.scenarioMode === "own" ? 0 : (result.downPayment || 0) + (result.closingCosts || 0);
+    const initRenterCash = (result.breakdown && result.breakdown.securityDeposit) || 0;
     if (f) {
       f.homeValue = d(f.homeValue, H);
       f.loanBalance = d(f.loanBalance, H);
@@ -477,11 +480,11 @@
       f.renterDeposit = d(f.renterDeposit, H);
       f.renterNetWorth = d(f.renterNetWorth, H);
       f.advantage = d(f.advantage, H);
-      // Year-1 cash ~ mid-year-1
+      // Year-1 cash deflated at year 1
       f.ownerMonthlyY1 = d(f.ownerMonthlyY1 * 12, 1) / 12;
       f.renterMonthlyY1 = d(f.renterMonthlyY1 * 12, 1) / 12;
-      f.cumOwnerCash = d(f.cumOwnerCash, H / 2);
-      f.cumRenterCash = d(f.cumRenterCash, H / 2);
+      f.cumOwnerCash = initOwnerCash + result.yearly.reduce((s, y) => s + y.yearOwnerCash, 0);
+      f.cumRenterCash = initRenterCash + result.yearly.reduce((s, y) => s + y.yearRenterCash, 0);
     }
     if (result.finalExtra) {
       const fx = result.finalExtra;
@@ -492,7 +495,7 @@
       fx.ownerNetWorth = d(fx.ownerNetWorth, H);
       fx.advantage = d(fx.advantage, H);
       fx.advantageVsKeep = d(fx.advantageVsKeep, H);
-      fx.cumOwnerCash = d(fx.cumOwnerCash, H / 2);
+      fx.cumOwnerCash = initOwnerCash + result.yearly.reduce((s, y) => s + y.yearOwnerExtraCash, 0);
     }
 
     // Breakdown is multi-year cumulative — leave nominal; flag for UI
@@ -511,6 +514,23 @@
     return applyRealDollars(result);
   }
 
+  function sellingCostAt(homeValue, inp) {
+    if (inp.sellingCostMode === "amount" && Number.isFinite(inp.sellingCostAmount)) {
+      return Math.max(0, inp.sellingCostAmount);
+    }
+    return Math.max(0, homeValue) * (inp.sellingCostPct / 100);
+  }
+
+  function calcGainsTax(salePrice, sellCost, inp) {
+    const rawGain = Math.max(0, salePrice - sellCost - inp.purchasePrice);
+    if (!(inp.capitalGainsTaxPct > 0)) {
+      return { rawGain, taxableGain: 0, gainsTax: 0 };
+    }
+    const taxableGain = Math.max(0, rawGain - inp.primaryResidenceExclusion);
+    const gainsTax = taxableGain * (inp.capitalGainsTaxPct / 100);
+    return { rawGain, taxableGain, gainsTax };
+  }
+
   function simulateBuy(inp) {
     const months = inp.horizonYears * 12;
     const downPayment = inp.downPaymentAmount;
@@ -525,7 +545,7 @@
     const securityDeposit = inp.rentMonthly * inp.securityDepositMonths;
     const needed = downPayment + closingCosts;
 
-    // Liquid allocation
+    // Liquid allocation (apples-to-apples starting capital on both paths)
     let ownerBuckets;
     let renterBuckets;
     let ownerSurplus = 0; // grows at investReturnPct
@@ -536,20 +556,20 @@
       const full = cloneBucketState(inp.assetBuckets);
       funding = withdrawForPurchase(full, needed);
       ownerBuckets = funding.remainingBuckets;
-      renterBuckets = cloneBucketState(inp.assetBuckets);
-      // Apples-to-apples: shortfall is cash both parties "had"
-      if (funding.shortfall > 0) {
-        renterSurplus += funding.shortfall;
-        // Owner spent shortfall on the house (not kept as liquid)
-      }
-      // If buckets had more than needed, renter keeps full; owner keeps residual only.
-      // Extra liquid beyond house cost stays with both as residual buckets already.
+      const renterFull = cloneBucketState(inp.assetBuckets);
+      const depFunding = withdrawForPurchase(renterFull, securityDeposit);
+      renterBuckets = depFunding.remainingBuckets;
+      // Apples-to-apples: any non-bucket cash required at t=0 is shared across both paths
+      const ownerShortfall = funding.shortfall || 0;
+      const renterShortfall = depFunding.shortfall || 0;
+      ownerSurplus = Math.max(0, renterShortfall - ownerShortfall);
+      renterSurplus = Math.max(0, ownerShortfall - renterShortfall);
     } else {
-      // Classic: starting wealth = down + closing at single invest rate
+      // Classic: starting wealth = max(down + closing, securityDeposit) at single invest rate
       ownerBuckets = [];
       renterBuckets = [];
-      ownerSurplus = 0;
-      renterSurplus = needed;
+      ownerSurplus = Math.max(0, securityDeposit - needed);
+      renterSurplus = Math.max(0, needed - securityDeposit);
       funding = { withdrawn: needed, shortfall: 0, remainingBuckets: [] };
     }
 
@@ -561,7 +581,7 @@
     const extraM = inp.extraMortgageMonthly || 0;
     let balanceExtra = loanAmount;
     let keepExtraBuckets = inp.useAssetBuckets && sumBalances(inp.assetBuckets) > 0 ? cloneBucketState(funding.remainingBuckets) : [];
-    let keepExtraSurplus = 0;
+    let keepExtraSurplus = ownerSurplus;
     let cumOwnerExtraCash = needed;
     let yearOwnerExtraCash = 0;
     let payoffMonthExtra = null;
@@ -641,15 +661,16 @@
       }
 
       const ltv = homeValue > 0 ? balance / homeValue : 0;
+      const pmiInitialDownCutoff = (1 - inp.pmiCancelLtv) * 100 - 1e-9;
       let pmi = 0;
-      if (loanAmount > 0 && ltv > inp.pmiCancelLtv && inp.downPaymentPct < 20) {
+      if (loanAmount > 0 && ltv > inp.pmiCancelLtv && inp.downPaymentPct < pmiInitialDownCutoff) {
         pmi = (loanAmount * (inp.pmiAnnualPct / 100)) / 12;
         pmiMonths += 1;
       }
 
       const ltvExtra = homeValue > 0 ? balanceExtra / homeValue : 0;
       let pmiExtra = 0;
-      if (loanAmount > 0 && ltvExtra > inp.pmiCancelLtv && inp.downPaymentPct < 20) {
+      if (loanAmount > 0 && ltvExtra > inp.pmiCancelLtv && inp.downPaymentPct < pmiInitialDownCutoff) {
         pmiExtra = (loanAmount * (inp.pmiAnnualPct / 100)) / 12;
       }
 
@@ -670,8 +691,6 @@
       yearOwnerCash += netOwner;
       yearOwnerExtraCash += netOwnerExtra;
       yearRenterCash += netRenter;
-
-      keepExtraSurplus += (netOwner - netOwnerExtra);
 
       cumInterest += interest;
       cumPrincipal += principal;
@@ -703,12 +722,11 @@
         ownerSurplus += -delta;
       }
 
-      const deltaExtra = netOwnerExtra - netRenter;
-      if (deltaExtra > 0) {
-        keepExtraSurplus -= deltaExtra;
-      } else if (deltaExtra < 0) {
-        keepExtraSurplus += -deltaExtra;
-      }
+      // Common monthly budget is max(netOwner, netRenter):
+      // baseline owner invests max(0, netRenter - netOwner); extra-payment owner invests
+      // max(netOwner, netRenter) - netOwnerExtra = max(0, netRenter - netOwner) + (netOwner - netOwnerExtra).
+      const ownerMonthlyContrib = delta < 0 ? -delta : 0;
+      keepExtraSurplus += ownerMonthlyContrib + (netOwner - netOwnerExtra);
 
       const ownerLiquid = sumBalances(ownerBuckets) + ownerSurplus;
       const ownerExtraLiquid = sumBalances(keepExtraBuckets) + keepExtraSurplus;
@@ -724,8 +742,7 @@
 
       if (m % 12 === 0) {
         const year = m / 12;
-        // Terminal realism: selling costs as % of then-current value
-        const sellCostY = homeValue * (inp.sellingCostPct / 100);
+        const sellCostY = sellingCostAt(homeValue, inp);
         const ownerIfSold = homeValue - sellCostY - balance + ownerLiquid;
         const ownerExtraIfSold = homeValue - sellCostY - balanceExtra + ownerExtraLiquid;
         yearly.push({
@@ -768,7 +785,7 @@
       }
     }
 
-    const sellCost = homeValue * (inp.sellingCostPct / 100);
+    const sellCost = sellingCostAt(homeValue, inp);
     const netSaleProceeds = homeValue - sellCost - balance;
     const ownerLiquid = sumBalances(ownerBuckets) + ownerSurplus;
     const ownerExtraLiquidFinal = sumBalances(keepExtraBuckets) + keepExtraSurplus;
@@ -880,7 +897,7 @@
   function simulateOwn(inp) {
     const months = inp.horizonYears * 12;
     const homeValue0 = inp.homePrice; // current value
-    const loan0 = Math.min(inp.currentLoanBalance, homeValue0);
+    const loan0 = Math.max(0, inp.currentLoanBalance);
     const monthlyRate = (inp.annualRatePct / 100) / 12;
     const investM = (inp.investReturnPct / 100) / 12;
     const appM = (inp.appreciationPct / 100) / 12;
@@ -890,31 +907,29 @@
     const payment = monthlyMortgagePayment(loan0, inp.annualRatePct, termYears);
     const securityDeposit = inp.rentMonthly * inp.securityDepositMonths;
 
-    const sellCost0 = homeValue0 * (inp.sellingCostPct / 100);
+    const sellCost0 = sellingCostAt(homeValue0, inp);
     const grossEquity = homeValue0 - loan0 - sellCost0;
     // Simple capital gains: (sale price - basis - sell costs) after exclusion
-    const rawGain = Math.max(0, homeValue0 - sellCost0 - inp.purchasePrice);
-    const taxableGain = Math.max(0, rawGain - inp.primaryResidenceExclusion);
-    const gainsTax = taxableGain * (inp.capitalGainsTaxPct / 100);
-    const netSaleProceeds0 = Math.max(0, grossEquity - gainsTax);
+    const { rawGain, taxableGain, gainsTax } = calcGainsTax(homeValue0, sellCost0, inp);
+    const netSaleProceeds0 = grossEquity - gainsTax;
+    const netUnlocked0 = netSaleProceeds0 - securityDeposit;
 
     const liquidBuckets0 = inp.useAssetBuckets
       ? cloneBucketState(inp.assetBuckets)
       : [];
     const liquidSum0 = sumBalances(liquidBuckets0);
 
-    // Keep path: residual liquid buckets only; house continues
+    // Keep path: residual liquid buckets; if selling today + lease deposit requires out-of-pocket cash
+    // (netUnlocked0 < 0), the keep path preserves that cash in keepSurplus for apples-to-apples parity.
     let keepBuckets = cloneBucketState(liquidBuckets0);
-    let keepSurplus = 0;
-    // Sell path: sale proceeds + liquid buckets + invest; pay rent
+    let keepSurplus = Math.max(0, -netUnlocked0);
+    // Sell path: sale proceeds (minus security deposit lockup) + liquid buckets + invest; pay rent
     let sellBuckets = cloneBucketState(liquidBuckets0);
-    let sellSurplus = netSaleProceeds0;
+    let sellSurplus = Math.max(0, netUnlocked0);
     // If no buckets, classic invest rate only on proceeds
     if (!inp.useAssetBuckets || liquidSum0 === 0) {
       keepBuckets = [];
       sellBuckets = [];
-      keepSurplus = 0;
-      sellSurplus = netSaleProceeds0;
     }
 
     let balance = loan0;
@@ -925,7 +940,7 @@
     const extraM = inp.extraMortgageMonthly || 0;
     let balanceExtra = loan0;
     let keepExtraBuckets = cloneBucketState(keepBuckets);
-    let keepExtraSurplus = 0;
+    let keepExtraSurplus = keepSurplus;
     let cumOwnerExtraCash = 0;
     let yearOwnerExtraCash = 0;
     let payoffMonthExtra = null;
@@ -1034,8 +1049,6 @@
       yearOwnerExtraCash += netOwnerExtra;
       yearRenterCash += netRenter;
 
-      keepExtraSurplus += (netOwner - netOwnerExtra);
-
       cumInterest += interest;
       cumPrincipal += principal;
       cumInterestExtra += interestExtra;
@@ -1067,12 +1080,8 @@
         keepSurplus += -delta;
       }
 
-      const deltaExtra = netOwnerExtra - netRenter;
-      if (deltaExtra > 0) {
-        keepExtraSurplus -= deltaExtra;
-      } else if (deltaExtra < 0) {
-        keepExtraSurplus += -deltaExtra;
-      }
+      const keepMonthlyContrib = delta < 0 ? -delta : 0;
+      keepExtraSurplus += keepMonthlyContrib + (netOwner - netOwnerExtra);
 
       const ownerLiquid = sumBalances(keepBuckets) + keepSurplus;
       const ownerExtraLiquid = sumBalances(keepExtraBuckets) + keepExtraSurplus;
@@ -1084,16 +1093,17 @@
 
       if (m % 12 === 0) {
         const year = m / 12;
-        const sellCostY = homeValue * (inp.sellingCostPct / 100);
-        const ownerIfSold = homeValue - sellCostY - balance + ownerLiquid;
-        const ownerExtraIfSold = homeValue - sellCostY - balanceExtra + ownerExtraLiquid;
+        const sellCostY = sellingCostAt(homeValue, inp);
+        const gainsTaxY = calcGainsTax(homeValue, sellCostY, inp).gainsTax;
+        const ownerIfSold = homeValue - sellCostY - gainsTaxY - balance + ownerLiquid;
+        const ownerExtraIfSold = homeValue - sellCostY - gainsTaxY - balanceExtra + ownerExtraLiquid;
         yearly.push({
           year,
           homeValue,
           loanBalance: balance,
           loanBalanceExtra: balanceExtra,
           equity: equityMark,
-          equityAfterSell: homeValue - sellCostY - balance,
+          equityAfterSell: homeValue - sellCostY - gainsTaxY - balance,
           ownerLiquid,
           ownerNetWorthMark: ownerNW,
           ownerNetWorthIfSold: ownerIfSold,
@@ -1127,13 +1137,14 @@
       }
     }
 
-    const sellCost = homeValue * (inp.sellingCostPct / 100);
-    const netSaleProceeds = homeValue - sellCost - balance;
+    const sellCost = sellingCostAt(homeValue, inp);
+    const gainsTaxEnd = calcGainsTax(homeValue, sellCost, inp).gainsTax;
+    const netSaleProceeds = homeValue - sellCost - gainsTaxEnd - balance;
     const ownerLiquid = sumBalances(keepBuckets) + keepSurplus;
     const ownerExtraLiquidFinal = sumBalances(keepExtraBuckets) + keepExtraSurplus;
     const renterPortfolio = sumBalances(sellBuckets) + sellSurplus;
     const ownerFinal = netSaleProceeds + ownerLiquid;
-    const ownerExtraFinal = homeValue - sellCost - balanceExtra + ownerExtraLiquidFinal;
+    const ownerExtraFinal = homeValue - sellCost - gainsTaxEnd - balanceExtra + ownerExtraLiquidFinal;
     const renterFinal = renterPortfolio + renterDeposit;
     const advantage = ownerFinal - renterFinal; // keep − sell&rent
     const advantageExtra = ownerExtraFinal - renterFinal;

@@ -233,7 +233,10 @@
     raw.securityDepositMonths = parseNum($("securityDepositMonths"));
     raw.investReturnPct = parseNum($("investReturnPct"));
     raw.marginalTaxPct = parseNum($("marginalTaxPct"));
-    raw.extraMortgageMonthly = parseNum($("extraMortgageMonthly"));
+    raw.extraMortgageMonthly =
+      scenarioMode === "own"
+        ? parseNum($("extraMortgageMonthly"))
+        : parseNum($("buyExtraMortgageMonthly") || $("extraMortgageMonthly"));
     raw.horizonYears = parseNum($("horizonYears"));
     raw.inflationPct = parseNum($("inflationPct"));
 
@@ -404,6 +407,7 @@
     if ($("investReturnPct")) $("investReturnPct").value = merged.investReturnPct;
     if ($("marginalTaxPct")) $("marginalTaxPct").value = merged.marginalTaxPct;
     if ($("extraMortgageMonthly")) $("extraMortgageMonthly").value = merged.extraMortgageMonthly || 0;
+    if ($("buyExtraMortgageMonthly")) $("buyExtraMortgageMonthly").value = merged.extraMortgageMonthly || 0;
     if ($("horizonYears")) $("horizonYears").value = merged.horizonYears;
     if ($("useTaxShield")) $("useTaxShield").checked = merged.useTaxShield !== false;
     if ($("showRealDollars")) $("showRealDollars").checked = !!merged.showRealDollars;
@@ -582,7 +586,7 @@
     scenarioMode = mode === "own" ? "own" : "buy";
     activePreset = "custom";
     document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-    // Sync mirrored price/rate fields when switching
+    // Sync mirrored price/rate/cost fields when switching
     if (scenarioMode === "own") {
       if ($("ownHomePrice") && $("homePrice")) $("ownHomePrice").value = $("homePrice").value;
       if ($("ownAnnualRatePct") && $("annualRatePct")) $("ownAnnualRatePct").value = $("annualRatePct").value;
@@ -603,9 +607,33 @@
       if ($("ownSellingCostPct") && $("sellingCostPct")) {
         $("ownSellingCostPct").value = $("sellingCostPct").value;
       }
+      if ($("extraMortgageMonthly") && $("buyExtraMortgageMonthly")) {
+        $("extraMortgageMonthly").value = $("buyExtraMortgageMonthly").value;
+      }
     } else {
       if ($("homePrice") && $("ownHomePrice")) $("homePrice").value = $("ownHomePrice").value;
       if ($("annualRatePct") && $("ownAnnualRatePct")) $("annualRatePct").value = $("ownAnnualRatePct").value;
+      if ($("propertyTaxAnnualPct") && $("ownPropertyTaxAnnualPct")) {
+        $("propertyTaxAnnualPct").value = $("ownPropertyTaxAnnualPct").value;
+      }
+      if ($("homeInsuranceAnnual") && $("ownHomeInsuranceAnnual")) {
+        $("homeInsuranceAnnual").value = $("ownHomeInsuranceAnnual").value;
+      }
+      if ($("hoaMonthly") && $("ownHoaMonthly")) $("hoaMonthly").value = $("ownHoaMonthly").value;
+      if ($("maintenanceAnnualPct") && $("ownMaintenanceAnnualPct")) {
+        $("maintenanceAnnualPct").value = $("ownMaintenanceAnnualPct").value;
+      }
+      if ($("pmiAnnualPct") && $("ownPmiAnnualPct")) $("pmiAnnualPct").value = $("ownPmiAnnualPct").value;
+      if ($("appreciationPct") && $("ownAppreciationPct")) {
+        $("appreciationPct").value = $("ownAppreciationPct").value;
+      }
+      if ($("sellingCostPct") && $("ownSellingCostPct")) {
+        $("sellingCostPct").value = $("ownSellingCostPct").value;
+      }
+      if ($("buyExtraMortgageMonthly") && $("extraMortgageMonthly")) {
+        $("buyExtraMortgageMonthly").value = $("extraMortgageMonthly").value;
+      }
+      DUAL_FIELDS.forEach((d) => syncDualDerived(d.key));
     }
     applyModeUI();
     updateDualHints();
@@ -1707,6 +1735,7 @@
     // Wire inputs
     const wireIds = [
       ...SCALAR_IDS,
+      "buyExtraMortgageMonthly",
       "ownHomePrice",
       "ownAnnualRatePct",
       "ownPropertyTaxAnnualPct",

@@ -178,7 +178,7 @@ const TOOLS_DATA = [
     icon: "home",
     path: "./tools/rent-vs-buy/",
     status: "beta",
-    physicsVersion: 2,
+    physicsVersion: 3,
     releaseDate: "2026-07-20T12:00:00Z"
   },
   {
