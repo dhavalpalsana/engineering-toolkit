@@ -1061,12 +1061,15 @@ window.shareLink = function() {
   const state = window.projectManagerConfig.getInputs();
   let encoded = "";
   if (window.encodeToolShare) {
-    encoded = window.encodeToolShare(state, "cad-viewer", 1);
+    encoded = window.encodeToolShare("cad-viewer", state);
+  } else if (window.encodeShareState) {
+    encoded = window.encodeShareState(state);
   } else {
     encoded = encodeURIComponent(JSON.stringify(state));
   }
-  const url = `${window.location.origin}${window.location.pathname}?state=${encoded}`;
-  navigator.clipboard.writeText(url).then(() => {
+  const url = new URL(window.location.href);
+  url.searchParams.set("state", encoded);
+  navigator.clipboard.writeText(url.toString()).then(() => {
     if (window.showToast) {
       window.showToast("Sharing link copied to clipboard!", true);
     } else {
@@ -1077,6 +1080,32 @@ window.shareLink = function() {
 
 // Register with ToolExports on DOM ready
 document.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(window.location.search);
+  const sharedParam = params.get("state") || params.get("design");
+  if (sharedParam) {
+    try {
+      let decoded = null;
+      if (window.decodeToolShare) {
+        const res = window.decodeToolShare(sharedParam, "cad-viewer");
+        if (!res.ok) {
+          if (window.showToast) window.showToast(res.error || "Invalid share link", false);
+        } else {
+          if (res.warning && window.ToolExports) window.ToolExports.showPhysicsWarning(res.warning);
+          decoded = res.payload;
+        }
+      } else if (window.decodeShareState) {
+        decoded = window.decodeShareState(sharedParam);
+      } else {
+        decoded = JSON.parse(decodeURIComponent(sharedParam));
+      }
+      if (decoded && window.projectManagerConfig) {
+        window.projectManagerConfig.setInputs(decoded);
+      }
+    } catch (err) {
+      console.error("Failed to parse shared state:", err);
+    }
+  }
+
   if (window.ToolExports) {
     window.ToolExports.register({
       markdown: () => {
