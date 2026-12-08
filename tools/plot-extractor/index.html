@@ -45,6 +45,58 @@
   <script src="../../js/tool-exports.js"></script>
   <script src="../../js/project-manager.js"></script>
   <script src="../../js/analytics.js"></script>
+  <link rel="canonical" href="https://eng-toolkit.web.app/tools/plot-extractor/" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Plot Data Extractor",
+      "url": "https://eng-toolkit.web.app/tools/plot-extractor/",
+      "description": "Full plot digitizer: XY/bar/histogram/polar/ternary/pie/map with working projections, time & multi-scale axes, image prep, autotrace, measurements, CSV.",
+      "applicationCategory": "EngineeringApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are my chart images or datasheet screenshots uploaded anywhere?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Image preprocessing, color masking, autotrace curve extraction, and CSV export execute 100% client-side in your browser without uploading files to any server."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What chart types and axis scales are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "XY Cartesian (linear, log10, natural log, reciprocal 1/x, and date/time axes), bar and stacked bar charts, histograms, polar plots, ternary diagrams, pie/donut charts, and map projections."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How accurate is automatic curve tracing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "With clean 2-point or 4-point axis calibration and hue/tolerance masking, autotrace samples curve centerlines down to sub-pixel precision and supports manual point adjustment before exporting CSV."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
 
@@ -537,6 +589,44 @@
       </div>
     </aside>
   </main>
+
+  <section class="et-seo-guide" aria-label="Plot Digitizer Reference">
+    <div class="et-seo-wrap">
+      <div class="et-seo-header">
+        <h2>Plot Data Extraction Workflow &amp; FAQ</h2>
+        <span class="et-seo-privacy">Zero Upload · 100% Local Image Processing</span>
+      </div>
+      <div class="et-seo-grid">
+        <div class="et-seo-card">
+          <h3>1. Calibrate Any Coordinate System</h3>
+          <p>Paste a datasheet screenshot or drop a chart image, then calibrate Cartesian (linear, <code>log10</code>, <code>ln</code>, <code>1/x</code>, date/time), polar, ternary, bar/histogram, pie/donut, or calibrated map coordinates.</p>
+        </div>
+        <div class="et-seo-card">
+          <h3>2. Color-Mask &amp; Autotrace Curves</h3>
+          <p>Use the eyedropper and color-tolerance mask to isolate a single trace from gridlines, then run automatic centerline/bar/histogram detection with instant point editing.</p>
+        </div>
+        <div class="et-seo-card">
+          <h3>3. Curve Fit &amp; Export CSV</h3>
+          <p>Fit linear, polynomial, exponential, logarithmic, or power regressions (with R²), generate evenly spaced lookup tables, and export clean multi-series CSV files.</p>
+        </div>
+      </div>
+      <div class="et-seo-faq">
+        <h3>Frequently Asked Questions</h3>
+        <details>
+          <summary>Are my chart images or datasheet screenshots uploaded anywhere?</summary>
+          <p>No. Image preprocessing, color masking, autotrace curve extraction, and CSV export execute 100% client-side in your browser without uploading files to any server.</p>
+        </details>
+        <details>
+          <summary>What chart types and axis scales are supported?</summary>
+          <p>XY Cartesian (linear, log10, natural log, reciprocal 1/x, and date/time axes), bar and stacked bar charts, histograms, polar plots, ternary diagrams, pie/donut charts, and map projections.</p>
+        </details>
+        <details>
+          <summary>How accurate is automatic curve tracing?</summary>
+          <p>With clean 2-point or 4-point axis calibration and hue/tolerance masking, autotrace samples curve centerlines down to sub-pixel precision and supports manual point adjustment before exporting CSV.</p>
+        </details>
+      </div>
+    </div>
+  </section>
 
   <footer class="tool-footer">
     <div class="tool-footer-content">

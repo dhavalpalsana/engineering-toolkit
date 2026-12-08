@@ -535,39 +535,6 @@ window.openMosfetReport = function() {
   });
 };
 
-window.exportJSON = function() {
-  try {
-    const configData = getInputsConfig();
-    const blob = new Blob([JSON.stringify(configData, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `mosfet-loss-comparison-${Date.now()}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  } catch (err) {
-    alert("Export failed: " + err.message);
-  }
-};
-
-window.importJSON = function(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(evt) {
-    try {
-      const data = JSON.parse(evt.target.result);
-      setInputsConfig(data);
-      document.dispatchEvent(new Event("input")); // Triggers project-manager auto-save
-    } catch (err) {
-      alert("Invalid JSON file: " + err.message);
-    }
-  };
-  reader.readAsText(file);
-};
-
 document.addEventListener("DOMContentLoaded", () => {
   // Load from URL if design param is present
   const urlParams = new URLSearchParams(window.location.search);
@@ -605,11 +572,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // Export menu
   if (window.ToolExports) {
     window.ToolExports.register({
-      json: () => window.exportJSON(),
-      import: () => document.getElementById("import-file-input")?.click(),
       report: () => window.openMosfetReport(),
-      markdown: () => window.buildMosfetMarkdown(),
-      hide: ['button[onclick*="exportJSON"]', 'button[onclick*="importJSON"]']
+      markdown: () => window.buildMosfetMarkdown()
     });
     window.ToolExports.mount();
   }

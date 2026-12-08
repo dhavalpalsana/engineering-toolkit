@@ -1056,43 +1056,20 @@ function downloadBlob(blob, filename) {
   URL.revokeObjectURL(url);
 }
 
-// ── Global Exporter for Project Manager & Header ────────────────
-window.exportJSON = function() {
-  const state = window.projectManagerConfig.getInputs();
-  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
-  const a = document.createElement('a');
-  a.setAttribute("href", dataStr);
-  a.setAttribute("download", "cad-viewer-session.json");
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-};
-
-window.importJSON = function(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const data = JSON.parse(e.target.result);
-      window.projectManagerConfig.setInputs(data);
-    } catch (err) {
-      alert("Invalid JSON configuration file.");
-    }
-  };
-  reader.readAsText(file);
-};
-
+// ── Global Share for Project Manager & Header ───────────────────
 window.shareLink = function() {
   const state = window.projectManagerConfig.getInputs();
   let encoded = "";
   if (window.encodeToolShare) {
-    encoded = window.encodeToolShare(state, "cad-viewer", 1);
+    encoded = window.encodeToolShare("cad-viewer", state);
+  } else if (window.encodeShareState) {
+    encoded = window.encodeShareState(state);
   } else {
     encoded = encodeURIComponent(JSON.stringify(state));
   }
-  const url = `${window.location.origin}${window.location.pathname}?state=${encoded}`;
-  navigator.clipboard.writeText(url).then(() => {
+  const url = new URL(window.location.href);
+  url.searchParams.set("state", encoded);
+  navigator.clipboard.writeText(url.toString()).then(() => {
     if (window.showToast) {
       window.showToast("Sharing link copied to clipboard!", true);
     } else {
@@ -1103,10 +1080,34 @@ window.shareLink = function() {
 
 // Register with ToolExports on DOM ready
 document.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(window.location.search);
+  const sharedParam = params.get("state") || params.get("design");
+  if (sharedParam) {
+    try {
+      let decoded = null;
+      if (window.decodeToolShare) {
+        const res = window.decodeToolShare(sharedParam, "cad-viewer");
+        if (!res.ok) {
+          if (window.showToast) window.showToast(res.error || "Invalid share link", false);
+        } else {
+          if (res.warning && window.ToolExports) window.ToolExports.showPhysicsWarning(res.warning);
+          decoded = res.payload;
+        }
+      } else if (window.decodeShareState) {
+        decoded = window.decodeShareState(sharedParam);
+      } else {
+        decoded = JSON.parse(decodeURIComponent(sharedParam));
+      }
+      if (decoded && window.projectManagerConfig) {
+        window.projectManagerConfig.setInputs(decoded);
+      }
+    } catch (err) {
+      console.error("Failed to parse shared state:", err);
+    }
+  }
+
   if (window.ToolExports) {
     window.ToolExports.register({
-      json: () => window.exportJSON(),
-      import: () => document.getElementById("import-file-input")?.click(),
       markdown: () => {
         const fn = currentFileName || "None";
         const fmt = currentFileFormat || "—";
@@ -1117,8 +1118,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const dimZ = document.getElementById("dim-z")?.textContent || "0";
         const mass = document.getElementById("mass-grams")?.textContent || "0";
         return `## 3D CAD Model Inspection\n\n| Property | Value |\n|---|---|\n| File Name | ${fn} |\n| Format | ${fmt} |\n| Dimensions (X × Y × Z) | ${dimX} × ${dimY} × ${dimZ} ${currentUnit} |\n| Surface Area | ${area} |\n| Volume | ${vol} |\n| Estimated Mass | ${mass} g |\n`;
-      },
-      hide: ['button[onclick*="exportJSON"]', 'button[onclick*="importJSON"]']
+      }
     });
     window.ToolExports.mount();
   }

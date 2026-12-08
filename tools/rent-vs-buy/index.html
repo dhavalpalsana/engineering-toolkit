@@ -36,6 +36,25 @@
   <script src="../../js/analytics.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0"></script>
   <script src="js/physics.js"></script>
+  <link rel="canonical" href="https://eng-toolkit.web.app/tools/rent-vs-buy/" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "True Rent vs Buy Calculator",
+  "url": "https://eng-toolkit.web.app/tools/rent-vs-buy/",
+  "description": "US homes: true rent vs buy or keep vs sell — dual %/$ inputs, liquid asset buckets, opportunity cost, PMI, tax shield, break-even, sensitivity, and year-by-year ledger.",
+  "applicationCategory": "EngineeringApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
 </head>
 <body>
   <header>
@@ -56,13 +75,6 @@
         <button type="button" onclick="shareLink()" class="hdr-btn hdr-btn-accent" title="Copy sharing link">
           <i data-lucide="share-2"></i> Share Link
         </button>
-        <button type="button" id="btn-export-json" class="hdr-btn" title="Export scenario JSON">
-          <i data-lucide="download"></i> Export JSON
-        </button>
-        <button type="button" id="btn-import-json" class="hdr-btn" title="Import scenario JSON">
-          <i data-lucide="upload"></i> Import JSON
-        </button>
-        <input id="import-file-input" type="file" accept=".json" style="display:none;" />
         <div class="hdr-divider"></div>
         <button id="auth-btn" title="Sign In">
           <i data-lucide="user"></i> <span id="auth-btn-text">Sign In</span>
@@ -181,6 +193,7 @@
               <input type="number" id="sellingCostAmount" step="100" min="0" inputmode="decimal" data-dual-input="amount" hidden />
               <p class="dual-hint" id="sellingCost-hint"></p>
             </div>
+            <label class="field highlight-field"><span>Extra payment ($/mo)</span><input type="number" id="buyExtraMortgageMonthly" step="50" min="0" value="0" inputmode="decimal" title="Hypothetical extra mortgage principal payment per month" /></label>
           </div>
           <p class="hint">PMI is charged only while LTV &gt; 80% and down payment &lt; 20% (typical US convention). Toggle % / $ — last-touched unit wins; the other is derived.</p>
         </section>

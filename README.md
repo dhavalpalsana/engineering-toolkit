@@ -36,6 +36,7 @@ The toolkit runs entirely client-side as a static site with optional user authen
 | [**Risk Management Dashboard**](tools/risk-management/) | Management / Quality | Capture, score, and visualise project risks with heat-map, category filters, top-5 view, and weekly trend charts. Cloud sync for signed-in users. |
 | [**True Rent vs Buy Calculator**](tools/rent-vs-buy/) | Personal Finance (US) | Apples-to-apples wealth model: %/$ inputs, liquid asset buckets, keep-vs-sell mode, opportunity cost, PMI, tax shield, break-even, sensitivity (**beta**). |
 | [**3D CAD Viewer & Converter**](tools/cad-viewer/) | Mechanical / CAD | In-browser 3D CAD viewer and converter for STEP, IGES, STL, and OBJ models with client-side bounding box, metrology, and format conversion (**beta**). |
+| [**Requirements & Traceability Workbench**](tools/requirements-manager/) | Systems / Management | Hierarchical spec editor, interactive traceability matrix (RTM), impact analysis, INCOSE quality linter, and V&V coverage dashboard (**beta**). |
 
 ---
 
@@ -102,6 +103,7 @@ CI does more than “page loads.” Pure engines under `tools/*/js/` are covered
 | Units | `unit-converter/js/convert.js` | Temperature + NIST-style factors |
 | MCC Feeder | `mcc-feeder-designer/js/physics.js` | Motor FLA, breaker & contactor sizing, voltage drop |
 | Timezone | `timezone-converter/js/physics.js` | Julian Date (JD/MJD), ordinal day, timezone offsets |
+| Requirements | `requirements-manager/js/engine.js` | INCOSE quality linter, cycle detection, BFS impact, CSV/RTM |
 
 When you change a formula, **update the golden test** and **increment `physicsVersion`** in `tools-data.js` for that tool so share links and support reports stay coherent.
 

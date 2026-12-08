@@ -37,6 +37,58 @@
   <script src="../../js/analytics.js"></script>
 
   
+  <link rel="canonical" href="https://eng-toolkit.web.app/tools/busbar-sizing/" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Busbar Capacity Calculator",
+      "url": "https://eng-toolkit.web.app/tools/busbar-sizing/",
+      "description": "Full physics-based busbar design: thermal current capacity (CDA method), AC skin effect, multi-bar derating, IEC 60865-1 short-circuit rating, mechanical deflection, and voltage drop. Copper and aluminium.",
+      "applicationCategory": "EngineeringApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How is continuous busbar ampacity calculated?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Continuous DC and AC ampacity is calculated using the Copper Development Association (CDA) thermal heat-balance model combining natural convection and radiation losses for a specified ambient temperature and maximum conductor temperature rise, then derated for AC skin effect and multi-bar proximity."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does this calculator check IEC 60865-1 short-circuit forces?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Module 5 computes peak asymmetric short-circuit current (ip), electromagnetic force per unit length between phases, cantilever bending stress against material yield strength, and Module 6 checks adiabatic temperature rise (k / sqrt(t)) during fault clearing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What materials and bar orientations are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Copper (CDA HC / ETP) and Aluminium (1350-H19), in vertical or horizontal orientation, bare or painted emissivity, and 1 to 4 parallel bars per phase."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
 
@@ -58,13 +110,6 @@
       <button onclick="shareLink()" class="hdr-btn hdr-btn-accent" title="Copy sharing link to clipboard">
         <i data-lucide="share-2"></i> Share Link
       </button>
-      <button onclick="exportJSON()" class="hdr-btn" title="Export design to JSON file">
-        <i data-lucide="download"></i> Export JSON
-      </button>
-      <button onclick="document.getElementById('import-file-input').click()" class="hdr-btn" title="Import design from JSON file">
-        <i data-lucide="upload"></i> Import JSON
-      </button>
-      <input id="import-file-input" type="file" accept=".json" style="display: none;" onchange="importJSON(event)" />
       
       <div class="hdr-divider"></div>
       
@@ -459,6 +504,44 @@ I_2nd = T × W³ / 12  (strong axis, horizontal bar)</div>
     </div>
   </div>
 </main>
+
+  <section class="et-seo-guide" aria-label="Busbar Sizing Engineering Reference">
+    <div class="et-seo-wrap">
+      <div class="et-seo-header">
+        <h2>Busbar Sizing Methodology, Standards &amp; FAQ</h2>
+        <span class="et-seo-privacy">100% Client-Side · Instant Local Calculation</span>
+      </div>
+      <div class="et-seo-grid">
+        <div class="et-seo-card">
+          <h3>CDA Thermal Ampacity &amp; Skin Effect</h3>
+          <p>Continuous ampacity balances Joule heating <code>I²·R_AC(T)</code> against natural convection and thermal radiation (Copper Development Association method), with AC skin-depth derating (50/60 Hz) and multi-bar spacing factors <code>K_N</code>.</p>
+        </div>
+        <div class="et-seo-card">
+          <h3>IEC 60865-1 Short-Circuit Rating</h3>
+          <p>Evaluates peak asymmetric fault current <code>i_p = κ·√2·I_k</code>, electromagnetic force between phases, cantilever bending stress against yield strength (250 MPa Cu / 165 MPa Al), and adiabatic fault heating <code>k/√t</code>.</p>
+        </div>
+        <div class="et-seo-card">
+          <h3>Worked Example</h3>
+          <p>A single 60 × 10 mm bare copper bar at 35 °C ambient and 90 °C max operating temperature (55 K rise) typically carries ~1,200–1,400 A continuous depending on orientation and enclosure ventilation, with voltage drop reported in mV/m.</p>
+        </div>
+      </div>
+      <div class="et-seo-faq">
+        <h3>Frequently Asked Questions</h3>
+        <details>
+          <summary>How is continuous busbar ampacity calculated?</summary>
+          <p>Continuous DC and AC ampacity is calculated using the Copper Development Association (CDA) thermal heat-balance model combining natural convection and radiation losses for a specified ambient temperature and maximum conductor temperature rise, then derated for AC skin effect and multi-bar proximity.</p>
+        </details>
+        <details>
+          <summary>Does this calculator check IEC 60865-1 short-circuit forces?</summary>
+          <p>Yes. Module 5 computes peak asymmetric short-circuit current (ip), electromagnetic force per unit length between phases, cantilever bending stress against material yield strength, and Module 6 checks adiabatic temperature rise (k / sqrt(t)) during fault clearing.</p>
+        </details>
+        <details>
+          <summary>What materials and bar orientations are supported?</summary>
+          <p>Copper (CDA HC / ETP) and Aluminium (1350-H19), in vertical or horizontal orientation, bare or painted emissivity, and 1 to 4 parallel bars per phase.</p>
+        </details>
+      </div>
+    </div>
+  </section>
 
   <footer class="tool-footer">
     <div class="tool-footer-content">

@@ -873,34 +873,6 @@
             triggerCalculate();
         }
 
-        // Export active model to local JSON File download
-        function exportStateJSON() {
-            const state = captureCurrentState();
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
-            const dlAnchorElem = document.createElement('a');
-            dlAnchorElem.setAttribute("href", dataStr);
-            dlAnchorElem.setAttribute("download", `cable-solver-spec-${Date.now()}.json`);
-            dlAnchorElem.click();
-        }
-
-        // Import model configuration from JSON file
-        function importStateJSON(event) {
-            const input = event.target;
-            const reader = new FileReader();
-            reader.onload = function() {
-                try {
-                    const parsed = JSON.parse(reader.result);
-                    loadStateObject(parsed);
-                    input.value = ''; // Clear file input field
-                } catch (e) {
-                    showAlert('File Error', 'The uploaded file is not a valid Cable Solver JSON scheme.');
-                }
-            };
-            if (input.files[0]) {
-                reader.readAsText(input.files[0]);
-            }
-        }
-
         // Create shareable state payload
         function captureCurrentState() {
             const segments = [];
@@ -994,9 +966,7 @@
         }
 
         // Normalize globals for PM / ToolExports
-        window.exportJSON = typeof exportStateJSON === "function" ? exportStateJSON : window.exportJSON;
         window.shareLink = shareState;
-        window.importJSON = typeof importStateJSON === "function" ? importStateJSON : window.importJSON;
 
         // Register project manager hooks
         window.projectManagerConfig = {
@@ -1008,11 +978,8 @@
         // Export menu
         if (window.ToolExports) {
             window.ToolExports.register({
-                json: () => (window.exportJSON || exportStateJSON)(),
-                import: () => document.getElementById("import-file-input")?.click(),
                 report: () => openWireReport(),
-                markdown: () => buildWireMarkdown(),
-                hide: ['button[onclick*="exportStateJSON"]', 'button[onclick*="importStateJSON"]']
+                markdown: () => buildWireMarkdown()
             });
             window.ToolExports.mount();
         }

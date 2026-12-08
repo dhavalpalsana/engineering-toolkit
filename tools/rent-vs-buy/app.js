@@ -233,7 +233,10 @@
     raw.securityDepositMonths = parseNum($("securityDepositMonths"));
     raw.investReturnPct = parseNum($("investReturnPct"));
     raw.marginalTaxPct = parseNum($("marginalTaxPct"));
-    raw.extraMortgageMonthly = parseNum($("extraMortgageMonthly"));
+    raw.extraMortgageMonthly =
+      scenarioMode === "own"
+        ? parseNum($("extraMortgageMonthly"))
+        : parseNum($("buyExtraMortgageMonthly") || $("extraMortgageMonthly"));
     raw.horizonYears = parseNum($("horizonYears"));
     raw.inflationPct = parseNum($("inflationPct"));
 
@@ -404,6 +407,7 @@
     if ($("investReturnPct")) $("investReturnPct").value = merged.investReturnPct;
     if ($("marginalTaxPct")) $("marginalTaxPct").value = merged.marginalTaxPct;
     if ($("extraMortgageMonthly")) $("extraMortgageMonthly").value = merged.extraMortgageMonthly || 0;
+    if ($("buyExtraMortgageMonthly")) $("buyExtraMortgageMonthly").value = merged.extraMortgageMonthly || 0;
     if ($("horizonYears")) $("horizonYears").value = merged.horizonYears;
     if ($("useTaxShield")) $("useTaxShield").checked = merged.useTaxShield !== false;
     if ($("showRealDollars")) $("showRealDollars").checked = !!merged.showRealDollars;
@@ -582,7 +586,7 @@
     scenarioMode = mode === "own" ? "own" : "buy";
     activePreset = "custom";
     document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-    // Sync mirrored price/rate fields when switching
+    // Sync mirrored price/rate/cost fields when switching
     if (scenarioMode === "own") {
       if ($("ownHomePrice") && $("homePrice")) $("ownHomePrice").value = $("homePrice").value;
       if ($("ownAnnualRatePct") && $("annualRatePct")) $("ownAnnualRatePct").value = $("annualRatePct").value;
@@ -603,9 +607,33 @@
       if ($("ownSellingCostPct") && $("sellingCostPct")) {
         $("ownSellingCostPct").value = $("sellingCostPct").value;
       }
+      if ($("extraMortgageMonthly") && $("buyExtraMortgageMonthly")) {
+        $("extraMortgageMonthly").value = $("buyExtraMortgageMonthly").value;
+      }
     } else {
       if ($("homePrice") && $("ownHomePrice")) $("homePrice").value = $("ownHomePrice").value;
       if ($("annualRatePct") && $("ownAnnualRatePct")) $("annualRatePct").value = $("ownAnnualRatePct").value;
+      if ($("propertyTaxAnnualPct") && $("ownPropertyTaxAnnualPct")) {
+        $("propertyTaxAnnualPct").value = $("ownPropertyTaxAnnualPct").value;
+      }
+      if ($("homeInsuranceAnnual") && $("ownHomeInsuranceAnnual")) {
+        $("homeInsuranceAnnual").value = $("ownHomeInsuranceAnnual").value;
+      }
+      if ($("hoaMonthly") && $("ownHoaMonthly")) $("hoaMonthly").value = $("ownHoaMonthly").value;
+      if ($("maintenanceAnnualPct") && $("ownMaintenanceAnnualPct")) {
+        $("maintenanceAnnualPct").value = $("ownMaintenanceAnnualPct").value;
+      }
+      if ($("pmiAnnualPct") && $("ownPmiAnnualPct")) $("pmiAnnualPct").value = $("ownPmiAnnualPct").value;
+      if ($("appreciationPct") && $("ownAppreciationPct")) {
+        $("appreciationPct").value = $("ownAppreciationPct").value;
+      }
+      if ($("sellingCostPct") && $("ownSellingCostPct")) {
+        $("sellingCostPct").value = $("ownSellingCostPct").value;
+      }
+      if ($("buyExtraMortgageMonthly") && $("extraMortgageMonthly")) {
+        $("buyExtraMortgageMonthly").value = $("extraMortgageMonthly").value;
+      }
+      DUAL_FIELDS.forEach((d) => syncDualDerived(d.key));
     }
     applyModeUI();
     updateDualHints();
@@ -1564,40 +1592,6 @@
     URL.revokeObjectURL(url);
   }
 
-  function exportJSON() {
-    const payload = getInputs();
-    const blob = new Blob(
-      [JSON.stringify({ toolId: TOOL_ID, inputs: payload, result: lastResult && lastResult.final }, null, 2)],
-      { type: "application/json" }
-    );
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `rent-vs-buy-${Date.now()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-
-  function importJSON(file) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const data = JSON.parse(reader.result);
-        const inputs = data.inputs || data.payload || data;
-        setInputs(inputs);
-        refreshDualSteppers();
-        activePreset = "custom";
-        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-      } catch (err) {
-        alert("Invalid JSON: " + err.message);
-      }
-    };
-    reader.readAsText(file);
-  }
-
   window.shareLink = function shareLink() {
     const inputs = getInputs();
     let design;
@@ -1622,13 +1616,6 @@
     } else {
       prompt("Copy this link:", link);
     }
-  };
-
-  window.exportJSON = exportJSON;
-  window.importJSON = function (e) {
-    const f = e && e.target && e.target.files && e.target.files[0];
-    importJSON(f);
-    if (e && e.target) e.target.value = "";
   };
 
   window.projectManagerConfig = {
@@ -1707,6 +1694,7 @@
     // Wire inputs
     const wireIds = [
       ...SCALAR_IDS,
+      "buyExtraMortgageMonthly",
       "ownHomePrice",
       "ownAnnualRatePct",
       "ownPropertyTaxAnnualPct",
@@ -1741,9 +1729,6 @@
     }
 
     $("btn-export-csv")?.addEventListener("click", exportCSV);
-    $("btn-export-json")?.addEventListener("click", exportJSON);
-    $("btn-import-json")?.addEventListener("click", () => $("import-file-input")?.click());
-    $("import-file-input")?.addEventListener("change", window.importJSON);
 
     window.addEventListener("resize", () => {
       if (lastResult) renderCharts(lastResult);
@@ -1751,10 +1736,7 @@
 
     if (window.ToolExports) {
       window.ToolExports.register({
-        json: () => exportJSON(),
-        import: () => $("import-file-input")?.click(),
-        csv: () => exportCSV(),
-        hide: ["#btn-export-json", "#btn-import-json"]
+        csv: () => exportCSV()
       });
       window.ToolExports.mount();
     }

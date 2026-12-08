@@ -567,55 +567,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  window.exportJSON = function() {
-    const data = {
-      selectedTimezones: selectedTimezones,
-      currentTimestamp: anchorDate.getTime(),
-      ampmMode: ampmToggle ? ampmToggle.checked : false
-    };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `timezone-config-${Date.now()}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
-  window.importJSON = function(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = function(evt) {
-      try {
-        const data = JSON.parse(evt.target.result);
-        if (data && Array.isArray(data.selectedTimezones)) {
-          selectedTimezones = data.selectedTimezones;
-          if (data.currentTimestamp) {
-            anchorDate = new Date(data.currentTimestamp);
-          }
-          if (ampmToggle) {
-            ampmToggle.checked = !!data.ampmMode;
-          }
-          renderTimelines();
-          updateRulerHours();
-          updateAllInputs();
-          document.dispatchEvent(new Event("change", { bubbles: true }));
-          if (window.showToast) window.showToast("Setup imported successfully!");
-        } else {
-          alert("Invalid import format. JSON must contain selectedTimezones list.");
-        }
-      } catch (err) {
-        alert("Failed to parse JSON file: " + err.message);
-      }
-    };
-    reader.readAsText(file);
-    e.target.value = ""; // Reset
-  };
-
   window.shareLink = function() {
     try {
       const state = {
@@ -845,11 +796,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-// Platform export menu (standard JSON/import; tool-specific formats may already live in body UI)
+// Platform export menu (tool-specific formats may already live in body UI)
 if (window.ToolExports) {
   window.ToolExports.register({
-    json: () => window.exportJSON(),
-    import: () => document.getElementById("import-file-input")?.click(),
     ics: () => document.getElementById("export-ics-btn")?.click(),
     hide: ["[data-et-export-ui]", "#export-ics-btn"]
   });

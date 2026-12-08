@@ -21,6 +21,25 @@
   <link rel="stylesheet" href="../../css/header.css">
   <link rel="stylesheet" href="../../css/tool-shell.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="canonical" href="https://eng-toolkit.web.app/tools/timezone-converter/" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Visual Timezone & Julian Date Converter",
+  "url": "https://eng-toolkit.web.app/tools/timezone-converter/",
+  "description": "Interactive timezone planner with scrolling day/night visual timelines, linking UTC, local zones, and precise Julian / Modified Julian date conversions.",
+  "applicationCategory": "EngineeringApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
 </head>
 <body>
 
@@ -52,13 +71,6 @@
         <button onclick="shareLink()" class="hdr-btn hdr-btn-accent" title="Copy sharing link to clipboard">
           <i data-lucide="share-2"></i> Share Link
         </button>
-        <button onclick="exportJSON()" class="hdr-btn" title="Export setup to JSON file">
-          <i data-lucide="download"></i> Export JSON
-        </button>
-        <button onclick="document.getElementById('import-file-input').click()" class="hdr-btn" title="Import setup from JSON file">
-          <i data-lucide="upload"></i> Import JSON
-        </button>
-        <input id="import-file-input" type="file" accept=".json" class="hidden" onchange="importJSON(event)" style="display:none;" />
         
         <div class="hdr-divider"></div>
         

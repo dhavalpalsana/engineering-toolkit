@@ -21,6 +21,58 @@
   <link rel="stylesheet" href="../../css/header.css">
   <link rel="stylesheet" href="../../css/tool-shell.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="canonical" href="https://eng-toolkit.web.app/tools/cad-viewer/" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "3D CAD Viewer & Converter",
+      "url": "https://eng-toolkit.web.app/tools/cad-viewer/",
+      "description": "View, inspect, measure, and convert 3D CAD models (STEP, STP, IGES, STL, OBJ) in-browser. Fast, client-side metrology and format conversion.",
+      "applicationCategory": "EngineeringApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are my STEP, IGES, or STL CAD files uploaded to a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. All B-Rep tessellation (via occt-import-js WebAssembly), Three.js rendering, metrology, and STL/OBJ conversion run 100% locally in your browser. Your proprietary CAD files never leave your device."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which 3D CAD file formats can I open and convert?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can inspect STEP (.step, .stp), IGES (.iges, .igs), STL (ASCII and binary), and Wavefront OBJ (.obj) files, and convert any loaded model to binary/ASCII STL or OBJ."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are volume, surface area, and mass computed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Surface area and enclosed signed volume are integrated directly across the tessellated triangle mesh, and estimated mass multiplies computed volume (in cm^3) by the selected engineering alloy or polymer density."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
 
@@ -53,13 +105,6 @@
         <button onclick="shareLink()" class="hdr-btn hdr-btn-accent" title="Copy sharing link to clipboard">
           <i data-lucide="share-2"></i> Share Link
         </button>
-        <button onclick="exportJSON()" class="hdr-btn" title="Export session settings to JSON">
-          <i data-lucide="download"></i> Export JSON
-        </button>
-        <button onclick="document.getElementById('import-file-input').click()" class="hdr-btn" title="Import session settings from JSON">
-          <i data-lucide="upload"></i> Import JSON
-        </button>
-        <input id="import-file-input" type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
 
         <div class="hdr-divider"></div>
 
@@ -428,6 +473,44 @@
       </aside>
 
     </div>
+
+    <section class="et-seo-guide" aria-label="3D CAD Viewer & Converter Reference">
+      <div class="et-seo-wrap">
+        <div class="et-seo-header">
+          <h2>Browser 3D CAD Inspection &amp; Conversion Guide</h2>
+          <span class="et-seo-privacy">Zero Upload · 100% Local WebAssembly Processing</span>
+        </div>
+        <div class="et-seo-grid">
+          <div class="et-seo-card">
+            <h3>Supported CAD &amp; Mesh Formats</h3>
+            <p>Load parametric B-Rep assemblies in <strong>STEP</strong> (<code>.step</code>, <code>.stp</code>) and <strong>IGES</strong> (<code>.iges</code>, <code>.igs</code>), plus faceted meshes in <strong>STL</strong> (binary/ASCII) and <strong>OBJ</strong>.</p>
+          </div>
+          <div class="et-seo-card">
+            <h3>Client-Side Metrology &amp; Mass</h3>
+            <p>Inspect X/Y/Z bounding-box dimensions, triangle count, surface area, and enclosed mesh volume, then estimate part mass using presets for Aluminium 6061, Stainless 304, Titanium, ABS, and Nylon.</p>
+          </div>
+          <div class="et-seo-card">
+            <h3>Transform &amp; Format Conversion</h3>
+            <p>Center parts to origin, align base to <code>Z = 0</code> for 3D printing, invert normals, scale units, and export directly to binary STL, ASCII STL, or Wavefront OBJ without installing desktop CAD software.</p>
+          </div>
+        </div>
+        <div class="et-seo-faq">
+          <h3>Frequently Asked Questions</h3>
+          <details>
+            <summary>Are my STEP, IGES, or STL CAD files uploaded to a server?</summary>
+            <p>No. All B-Rep tessellation (via occt-import-js WebAssembly), Three.js rendering, metrology, and STL/OBJ conversion run 100% locally in your browser. Your proprietary CAD files never leave your device.</p>
+          </details>
+          <details>
+            <summary>Which 3D CAD file formats can I open and convert?</summary>
+            <p>You can inspect STEP (.step, .stp), IGES (.iges, .igs), STL (ASCII and binary), and Wavefront OBJ (.obj) files, and convert any loaded model to binary/ASCII STL or OBJ.</p>
+          </details>
+          <details>
+            <summary>How are volume, surface area, and mass computed?</summary>
+            <p>Surface area and enclosed signed volume are integrated directly across the tessellated triangle mesh, and estimated mass multiplies computed volume (in cm^3) by the selected engineering alloy or polymer density.</p>
+          </details>
+        </div>
+      </div>
+    </section>
 
   </main>
 

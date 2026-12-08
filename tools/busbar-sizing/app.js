@@ -647,39 +647,6 @@ window.openBusbarReport = function() {
   });
 };
 
-window.exportJSON = function() {
-  try {
-    const configData = getInputsConfig();
-    const blob = new Blob([JSON.stringify(configData, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `busbar-design-${Date.now()}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  } catch (err) {
-    alert("Export failed: " + err.message);
-  }
-};
-
-window.importJSON = function(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(evt) {
-    try {
-      const data = JSON.parse(evt.target.result);
-      setInputsConfig(data);
-      document.dispatchEvent(new Event("input")); // Trigger auto-save if registered
-    } catch (err) {
-      alert("Invalid JSON file: " + err.message);
-    }
-  };
-  reader.readAsText(file);
-};
-
 // ================================================================
 //  INIT — run once on load
 // ================================================================
@@ -711,11 +678,8 @@ calculate();
 // Export menu
 if (window.ToolExports) {
   window.ToolExports.register({
-    json: () => window.exportJSON(),
-    import: () => document.getElementById("import-file-input")?.click(),
     report: () => window.openBusbarReport(),
-    markdown: () => window.buildBusbarMarkdown(),
-    hide: ['button[onclick*="exportJSON"]', 'button[onclick*="importJSON"]']
+    markdown: () => window.buildBusbarMarkdown()
   });
   window.ToolExports.mount();
 }

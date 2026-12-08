@@ -338,4 +338,88 @@ describe("RentVsBuyPhysics.heatmapGrid", () => {
   });
 });
 
+describe("Math invariants & edge-case guards", () => {
+  it("extra mortgage payment matches baseline exactly when extraMortgageMonthly is 0", () => {
+    const buyRes = Physics.simulate({ ...Physics.DEFAULTS, extraMortgageMonthly: 0 });
+    assert.ok(Math.abs(buyRes.finalExtra.ownerNetWorth - buyRes.final.ownerNetWorth) < 1e-6);
+    assert.ok(Math.abs(buyRes.finalExtra.advantageVsKeep) < 1e-6);
+
+    const ownRes = Physics.simulate({ ...Physics.PRESETS.alreadyOwn, extraMortgageMonthly: 0 });
+    assert.ok(Math.abs(ownRes.finalExtra.ownerNetWorth - ownRes.final.ownerNetWorth) < 1e-6);
+    assert.ok(Math.abs(ownRes.finalExtra.advantageVsKeep) < 1e-6);
+  });
+
+  it("extra mortgage payment is wealth-neutral when mortgage rate equals invest return (no tax shield / PMI)", () => {
+    const buyEqual = Physics.simulate({
+      ...Physics.DEFAULTS,
+      annualRatePct: 6.5,
+      investReturnPct: 6.5,
+      useTaxShield: false,
+      downPaymentPct: 20,
+      extraMortgageMonthly: 600,
+      horizonYears: 15
+    });
+    assert.ok(
+      Math.abs(buyEqual.finalExtra.advantageVsKeep) < 1e-4,
+      `expected 0 advantageVsKeep when rate === investReturn, got ${buyEqual.finalExtra.advantageVsKeep}`
+    );
+
+    const ownEqual = Physics.simulate({
+      ...Physics.PRESETS.alreadyOwn,
+      annualRatePct: 6.0,
+      investReturnPct: 6.0,
+      useTaxShield: false,
+      pmiAnnualPct: 0,
+      extraMortgageMonthly: 500,
+      horizonYears: 15
+    });
+    assert.ok(
+      Math.abs(ownEqual.finalExtra.advantageVsKeep) < 1e-4,
+      `expected 0 advantageVsKeep in own mode when rate === investReturn, got ${ownEqual.finalExtra.advantageVsKeep}`
+    );
+  });
+
+  it("higher security deposit lockup reduces renter terminal wealth via opportunity cost", () => {
+    const zeroDep = Physics.simulate({
+      ...Physics.DEFAULTS,
+      securityDepositMonths: 0,
+      investReturnPct: 7,
+      horizonYears: 10
+    });
+    const twoMonthDep = Physics.simulate({
+      ...Physics.DEFAULTS,
+      securityDepositMonths: 2,
+      investReturnPct: 7,
+      horizonYears: 10
+    });
+    assert.ok(
+      twoMonthDep.final.renterNetWorth < zeroDep.final.renterNetWorth,
+      `expected 2-month deposit (${twoMonthDep.final.renterNetWorth}) < 0-month deposit (${zeroDep.final.renterNetWorth})`
+    );
+  });
+
+  it("sellingCostMode 'amount' uses fixed dollar selling cost rather than scaling with appreciation", () => {
+    const res = Physics.simulate({
+      ...Physics.DEFAULTS,
+      homePrice: 400000,
+      appreciationPct: 5,
+      sellingCostMode: "amount",
+      sellingCostAmount: 15000,
+      horizonYears: 10
+    });
+    assert.equal(res.final.sellCost, 15000);
+  });
+
+  it("own mode preserves underwater loan balance without forgiving debt", () => {
+    const res = Physics.simulate({
+      ...Physics.PRESETS.alreadyOwn,
+      homePrice: 300000,
+      currentLoanBalance: 340000
+    });
+    assert.equal(res.loanAmount, 340000);
+    assert.ok(res.ownSnapshot.netSaleProceeds < 0);
+  });
+});
+
+
 

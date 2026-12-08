@@ -43,6 +43,58 @@
   <script src="../../js/tool-exports.js"></script>
   <script src="../../js/project-manager.js"></script>
   <script src="../../js/analytics.js"></script>
+  <link rel="canonical" href="https://eng-toolkit.web.app/tools/can-bus-designer/" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "CAN Bus Harness Designer & Analyzer",
+      "url": "https://eng-toolkit.web.app/tools/can-bus-designer/",
+      "description": "Design and verify CAN wire harnesses: model nodes, spacing, stubs, and terminations. Performs speed-based physical layer compliance checks and estimates signal integrity / reflection risks.",
+      "applicationCategory": "EngineeringApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What termination resistance is required for a high-speed CAN bus?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ISO 11898-2 requires a 120 Ohm termination resistor at each physical end of the main trunk cable, resulting in a nominal 60 Ohm differential bus impedance."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How long can CAN bus stubs be at 500 kbps or 1 Mbps?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Per ISO 11898-2, individual drop/stub lengths should stay under 0.3 m at 1 Mbps and typically under 1.0 m at 500 kbps to prevent impedance reflections from corrupting bit sampling."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is maximum CAN trunk length limited by baud rate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Total round-trip propagation delay (2 x cable delay plus transceiver loop delays) must remain smaller than the bit time up to the configured sample point (typically 75%-80%). At 1 Mbps this limits trunk length to ~25-40 m; at 250 kbps, up to ~200-250 m."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
 
@@ -465,6 +517,44 @@
     </div>
 
   </main>
+
+  <section class="et-seo-guide" aria-label="CAN Bus Harness Engineering Reference">
+    <div class="et-seo-wrap">
+      <div class="et-seo-header">
+        <h2>ISO 11898 CAN Bus Physical Layer Reference &amp; FAQ</h2>
+        <span class="et-seo-privacy">100% Client-Side · Your Harness Stays Local</span>
+      </div>
+      <div class="et-seo-grid">
+        <div class="et-seo-card">
+          <h3>Differential Termination (120 Ω || 120 Ω)</h3>
+          <p>Standard twisted-pair CAN cables have ~120 Ω characteristic impedance. Placing <code>120 Ω</code> resistors at both trunk ends yields a nominal <code>60 Ω</code> differential bus load and suppresses signal reflections.</p>
+        </div>
+        <div class="et-seo-card">
+          <h3>Propagation &amp; Sample Point Budget</h3>
+          <p>Total round-trip delay <code>2·(L_trunk·τ + t_loop) + margin</code> must fit within <code>sample_point × (1 / baud)</code>. Typical 22 AWG twisted pair propagates at ~5 ns/m, limiting 1 Mbps trunks to ~25–40 m.</p>
+        </div>
+        <div class="et-seo-card">
+          <h3>Stub Length &amp; Node Spacing</h3>
+          <p>Keep unterminated drop stubs under <code>0.3 m</code> at 1 Mbps (or <code>&lt; 1.0 m</code> at 500 kbps) and avoid clustering stubs at identical impedance discontinuities to prevent ringing at the receiver comparator.</p>
+        </div>
+      </div>
+      <div class="et-seo-faq">
+        <h3>Frequently Asked Questions</h3>
+        <details>
+          <summary>What termination resistance is required for a high-speed CAN bus?</summary>
+          <p>ISO 11898-2 requires a 120 Ohm termination resistor at each physical end of the main trunk cable, resulting in a nominal 60 Ohm differential bus impedance.</p>
+        </details>
+        <details>
+          <summary>How long can CAN bus stubs be at 500 kbps or 1 Mbps?</summary>
+          <p>Per ISO 11898-2, individual drop/stub lengths should stay under 0.3 m at 1 Mbps and typically under 1.0 m at 500 kbps to prevent impedance reflections from corrupting bit sampling.</p>
+        </details>
+        <details>
+          <summary>How is maximum CAN trunk length limited by baud rate?</summary>
+          <p>Total round-trip propagation delay (2 x cable delay plus transceiver loop delays) must remain smaller than the bit time up to the configured sample point (typically 75%-80%). At 1 Mbps this limits trunk length to ~25-40 m; at 250 kbps, up to ~200-250 m.</p>
+        </details>
+      </div>
+    </div>
+  </section>
 
   <footer class="tool-footer">
     <div class="tool-footer-content">
