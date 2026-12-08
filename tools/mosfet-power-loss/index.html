@@ -28,6 +28,58 @@
   <link rel="stylesheet" href="../../css/header.css">
   <link rel="stylesheet" href="../../css/tool-shell.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="canonical" href="https://eng-toolkit.web.app/tools/mosfet-power-loss/" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "MOSFET Power Loss Calculator & Comparator",
+      "url": "https://eng-toolkit.web.app/tools/mosfet-power-loss/",
+      "description": "Physics-based semiconductor power loss modeler. Calculate and compare conduction, switching, gate charge, dead-time, and Coss losses side-by-side for multiple devices.",
+      "applicationCategory": "EngineeringApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What MOSFET loss components are modeled?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Total power loss sums conduction loss (I_RMS^2 * Rds(on) scaled by junction temperature Tj), inductive turn-on/turn-off switching losses, gate-drive charge loss (Qg * Vgs * fsw), dead-time body-diode conduction and reverse-recovery loss, and output capacitance Coss loss."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is Rds(on) adjusted for junction temperature Tj?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Silicon and SiC MOSFET on-resistance has a positive temperature coefficient; Rds(on) at 125-150 C is often 1.5x to 2.2x higher than the 25 C datasheet value, which can cause thermal runaway if ignored."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I compare multiple MOSFETs side-by-side?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. You can add multiple candidate MOSFETs under identical converter bus voltage, RMS current, switching frequency, and ambient thermal conditions to compare efficiency, loss breakdown, and junction temperature."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
 
@@ -394,6 +446,44 @@
     </section>
 
     <!-- Standard Tool Footer -->
+    <section class="et-seo-guide" aria-label="MOSFET Loss Modeling Reference">
+      <div class="et-seo-wrap">
+        <div class="et-seo-header">
+          <h2>MOSFET Loss Breakdown &amp; Selection FAQ</h2>
+          <span class="et-seo-privacy">100% Client-Side · Instant Side-by-Side Comparison</span>
+        </div>
+        <div class="et-seo-grid">
+          <div class="et-seo-card">
+            <h3>Conduction &amp; Thermal Coupling</h3>
+            <p>Channel dissipation scales as <code>P_cond = I_RMS² · R_DS(on)(T_j)</code>. Because on-resistance rises significantly with silicon/SiC junction temperature, evaluate <code>R_DS(on)</code> at realistic operating <code>T_j</code> (100–150 °C).</p>
+          </div>
+          <div class="et-seo-card">
+            <h3>Switching, Gate &amp; Coss Losses</h3>
+            <p>High-frequency converters are often dominated by switching overlap <code>½·V_bus·I_sw·(t_rise + t_fall)·f_sw</code>, gate-drive charge <code>Q_g·V_gs·f_sw</code>, and hard-switched output capacitance <code>½·C_oss·V_bus²·f_sw</code>.</p>
+          </div>
+          <div class="et-seo-card">
+            <h3>Dead-Time &amp; Reverse Recovery</h3>
+            <p>During inductive dead-time intervals, body-diode forward drop <code>V_sd</code> and reverse recovery charge <code>Q_rr</code> add measurable loss, especially in synchronous buck and half-bridge stages.</p>
+          </div>
+        </div>
+        <div class="et-seo-faq">
+          <h3>Frequently Asked Questions</h3>
+          <details>
+            <summary>What MOSFET loss components are modeled?</summary>
+            <p>Total power loss sums conduction loss (I_RMS^2 * Rds(on) scaled by junction temperature Tj), inductive turn-on/turn-off switching losses, gate-drive charge loss (Qg * Vgs * fsw), dead-time body-diode conduction and reverse-recovery loss, and output capacitance Coss loss.</p>
+          </details>
+          <details>
+            <summary>Why is Rds(on) adjusted for junction temperature Tj?</summary>
+            <p>Silicon and SiC MOSFET on-resistance has a positive temperature coefficient; Rds(on) at 125-150 C is often 1.5x to 2.2x higher than the 25 C datasheet value, which can cause thermal runaway if ignored.</p>
+          </details>
+          <details>
+            <summary>Can I compare multiple MOSFETs side-by-side?</summary>
+            <p>Yes. You can add multiple candidate MOSFETs under identical converter bus voltage, RMS current, switching frequency, and ambient thermal conditions to compare efficiency, loss breakdown, and junction temperature.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <footer class="tool-footer">
       <div class="tool-footer-content">
         <p>&copy; 2026 Engineering Toolkit. All rights reserved.</p>

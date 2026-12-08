@@ -24,6 +24,58 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@0.460.0"></script>
+  <link rel="canonical" href="https://eng-toolkit.web.app/tools/requirements-manager/" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Requirements & Traceability Workbench",
+      "url": "https://eng-toolkit.web.app/tools/requirements-manager/",
+      "description": "Systems engineering requirements manager: hierarchical spec editor, traceability matrix (RTM), impact analysis, INCOSE quality linter, and V&V coverage dashboard.",
+      "applicationCategory": "EngineeringApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are my system requirements stored privately?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Your specification runs 100% locally in your browser with automatic localStorage persistence; nothing is sent to a server unless you explicitly sign in to save to your private Cloud Projects."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What does the INCOSE quality linter check?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It scores each requirement (0-100) for missing or multiple \"shall\" clauses (non-atomic statements), short descriptions, ambiguous terms (like fast, adequate, user-friendly, TBD), escape clauses (when practical, if possible), and missing verification methods."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do the Traceability Matrix (RTM) and Impact Analysis work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Requirements link across Stakeholder, System, Subsystem, and Component levels via derives, depends, and conflicts relations. Clicking any RTM cell cycles links, while Impact Analysis runs upstream/downstream BFS traversal and detects circular dependencies or broken references."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <header>
@@ -439,6 +491,44 @@
       </form>
     </div>
   </div>
+
+  <section class="et-seo-guide" aria-label="Requirements Engineering Reference">
+    <div class="et-seo-wrap">
+      <div class="et-seo-header">
+        <h2>Systems Requirements &amp; Traceability Reference</h2>
+        <span class="et-seo-privacy">100% Client-Side · Your Specs Stay Local</span>
+      </div>
+      <div class="et-seo-grid">
+        <div class="et-seo-card">
+          <h3>V-Model Hierarchy (STK → CMP)</h3>
+          <p>Structure specifications cleanly from <code>STK</code> (Stakeholder) to <code>SYS</code> (System), <code>SUB</code> (Subsystem), and <code>CMP</code> (Component) with MoSCoW priorities and Test, Analysis, Inspection, or Demonstration verification.</p>
+        </div>
+        <div class="et-seo-card">
+          <h3>INCOSE Quality Linter</h3>
+          <p>Live automated checks score every statement (0–100) for missing or multiple <code>shall</code> clauses, ambiguous phrasing (<em>fast</em>, <em>adequate</em>, <em>TBD</em>), escape clauses (<em>when practical</em>), and unassigned verification.</p>
+        </div>
+        <div class="et-seo-card">
+          <h3>RTM &amp; Impact Graph</h3>
+          <p>Click cells in the Requirements Traceability Matrix to cycle <code>derives</code>, <code>depends</code>, or <code>conflicts</code> links, detect circular dependencies, and trace multi-hop upstream/downstream change impact.</p>
+        </div>
+      </div>
+      <div class="et-seo-faq">
+        <h3>Frequently Asked Questions</h3>
+        <details>
+          <summary>Are my system requirements stored privately?</summary>
+          <p>Yes. Your specification runs 100% locally in your browser with automatic localStorage persistence; nothing is sent to a server unless you explicitly sign in to save to your private Cloud Projects.</p>
+        </details>
+        <details>
+          <summary>What does the INCOSE quality linter check?</summary>
+          <p>It scores each requirement (0-100) for missing or multiple "shall" clauses (non-atomic statements), short descriptions, ambiguous terms (like fast, adequate, user-friendly, TBD), escape clauses (when practical, if possible), and missing verification methods.</p>
+        </details>
+        <details>
+          <summary>How do the Traceability Matrix (RTM) and Impact Analysis work?</summary>
+          <p>Requirements link across Stakeholder, System, Subsystem, and Component levels via derives, depends, and conflicts relations. Clicking any RTM cell cycles links, while Impact Analysis runs upstream/downstream BFS traversal and detects circular dependencies or broken references.</p>
+        </details>
+      </div>
+    </div>
+  </section>
 
   <footer class="tool-footer">
     <div class="tool-footer-content">

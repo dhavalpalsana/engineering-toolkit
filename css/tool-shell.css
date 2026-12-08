@@ -162,3 +162,141 @@ footer.tool-footer .tool-footer-links .divider {
     font-size: 12px;
   }
 }
+
+/* ── Crawlable Engineering Reference & FAQ Sections ─────────── */
+.et-seo-guide {
+  width: 100%;
+  max-width: var(--max-width, 1600px);
+  margin: 32px auto 0;
+  padding: 0 24px 24px;
+  box-sizing: border-box;
+  color: var(--text-primary);
+}
+
+main .et-seo-guide {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.et-seo-wrap {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: var(--shadow-sm);
+  padding: 24px 28px;
+}
+
+.et-seo-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.et-seo-header h2 {
+  margin: 0;
+  font-size: var(--font-size-xl, 20px);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.et-seo-privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--color-success-bg, rgba(16, 185, 129, 0.08));
+  color: var(--color-success, #10b981);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.et-seo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.et-seo-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md, 12px);
+  padding: 16px;
+}
+
+.et-seo-card h3 {
+  margin: 0 0 8px;
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.et-seo-card p,
+.et-seo-card li {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.et-seo-card ul {
+  margin: 6px 0 0 18px;
+  padding: 0;
+}
+
+.et-seo-card code {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  background: var(--bg-tertiary);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--text-primary);
+}
+
+.et-seo-faq h3 {
+  margin: 0 0 10px;
+  font-size: var(--font-size-base, 16px);
+  font-weight: 700;
+}
+
+.et-seo-faq details {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--bg-primary);
+  padding: 10px 14px;
+  margin-bottom: 8px;
+}
+
+.et-seo-faq details:last-child {
+  margin-bottom: 0;
+}
+
+.et-seo-faq summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.et-seo-faq details p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 960px) {
+  .et-seo-grid {
+    grid-template-columns: 1fr;
+  }
+  .et-seo-wrap {
+    padding: 18px;
+  }
+}
