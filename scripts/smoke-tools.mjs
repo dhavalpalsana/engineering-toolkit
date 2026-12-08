@@ -178,7 +178,7 @@ async function main() {
   });
 
   let failures = 0;
-  const NO_EXPORT = new Set(["unit-converter"]);
+  const NO_EXPORT = new Set(["unit-converter", "code-scanner"]);
 
   // Hub
   {

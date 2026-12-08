@@ -37,7 +37,7 @@ const REQUIRED_SCRIPTS = [
 ];
 
 // Tools that intentionally skip cloud PM / export chrome
-const NO_EXPORT_REGISTER = new Set(["unit-converter"]);
+const NO_EXPORT_REGISTER = new Set(["unit-converter", "code-scanner"]);
 const NO_PM_CONFIG = new Set(["unit-converter"]); // still may load PM for auth only
 
 // Standard packaging: tools/<id>/{index.html, app.js, style.css}

@@ -1056,33 +1056,7 @@ function downloadBlob(blob, filename) {
   URL.revokeObjectURL(url);
 }
 
-// ── Global Exporter for Project Manager & Header ────────────────
-window.exportJSON = function() {
-  const state = window.projectManagerConfig.getInputs();
-  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
-  const a = document.createElement('a');
-  a.setAttribute("href", dataStr);
-  a.setAttribute("download", "cad-viewer-session.json");
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-};
-
-window.importJSON = function(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const data = JSON.parse(e.target.result);
-      window.projectManagerConfig.setInputs(data);
-    } catch (err) {
-      alert("Invalid JSON configuration file.");
-    }
-  };
-  reader.readAsText(file);
-};
-
+// ── Global Share for Project Manager & Header ───────────────────
 window.shareLink = function() {
   const state = window.projectManagerConfig.getInputs();
   let encoded = "";
@@ -1105,8 +1079,6 @@ window.shareLink = function() {
 document.addEventListener("DOMContentLoaded", () => {
   if (window.ToolExports) {
     window.ToolExports.register({
-      json: () => window.exportJSON(),
-      import: () => document.getElementById("import-file-input")?.click(),
       markdown: () => {
         const fn = currentFileName || "None";
         const fmt = currentFileFormat || "—";
@@ -1117,8 +1089,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const dimZ = document.getElementById("dim-z")?.textContent || "0";
         const mass = document.getElementById("mass-grams")?.textContent || "0";
         return `## 3D CAD Model Inspection\n\n| Property | Value |\n|---|---|\n| File Name | ${fn} |\n| Format | ${fmt} |\n| Dimensions (X × Y × Z) | ${dimX} × ${dimY} × ${dimZ} ${currentUnit} |\n| Surface Area | ${area} |\n| Volume | ${vol} |\n| Estimated Mass | ${mass} g |\n`;
-      },
-      hide: ['button[onclick*="exportJSON"]', 'button[onclick*="importJSON"]']
+      }
     });
     window.ToolExports.mount();
   }

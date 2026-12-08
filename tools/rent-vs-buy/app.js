@@ -1592,40 +1592,6 @@
     URL.revokeObjectURL(url);
   }
 
-  function exportJSON() {
-    const payload = getInputs();
-    const blob = new Blob(
-      [JSON.stringify({ toolId: TOOL_ID, inputs: payload, result: lastResult && lastResult.final }, null, 2)],
-      { type: "application/json" }
-    );
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `rent-vs-buy-${Date.now()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-  }
-
-  function importJSON(file) {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const data = JSON.parse(reader.result);
-        const inputs = data.inputs || data.payload || data;
-        setInputs(inputs);
-        refreshDualSteppers();
-        activePreset = "custom";
-        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-      } catch (err) {
-        alert("Invalid JSON: " + err.message);
-      }
-    };
-    reader.readAsText(file);
-  }
-
   window.shareLink = function shareLink() {
     const inputs = getInputs();
     let design;
@@ -1650,13 +1616,6 @@
     } else {
       prompt("Copy this link:", link);
     }
-  };
-
-  window.exportJSON = exportJSON;
-  window.importJSON = function (e) {
-    const f = e && e.target && e.target.files && e.target.files[0];
-    importJSON(f);
-    if (e && e.target) e.target.value = "";
   };
 
   window.projectManagerConfig = {
@@ -1770,9 +1729,6 @@
     }
 
     $("btn-export-csv")?.addEventListener("click", exportCSV);
-    $("btn-export-json")?.addEventListener("click", exportJSON);
-    $("btn-import-json")?.addEventListener("click", () => $("import-file-input")?.click());
-    $("import-file-input")?.addEventListener("change", window.importJSON);
 
     window.addEventListener("resize", () => {
       if (lastResult) renderCharts(lastResult);
@@ -1780,10 +1736,7 @@
 
     if (window.ToolExports) {
       window.ToolExports.register({
-        json: () => exportJSON(),
-        import: () => $("import-file-input")?.click(),
-        csv: () => exportCSV(),
-        hide: ["#btn-export-json", "#btn-import-json"]
+        csv: () => exportCSV()
       });
       window.ToolExports.mount();
     }
