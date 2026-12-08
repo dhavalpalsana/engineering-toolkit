@@ -191,6 +191,17 @@ const TOOLS_DATA = [
     status: "beta",
     physicsVersion: 1,
     releaseDate: "2026-08-20T17:40:00Z"
+  },
+  {
+    id: "requirements-manager",
+    name: "Requirements & Traceability Workbench",
+    description: "Systems engineering requirements manager: hierarchical spec editor, traceability matrix (RTM), impact analysis, INCOSE quality linter, and V&V coverage dashboard.",
+    tags: ["management", "systems", "requirements", "traceability", "rtm", "incose", "verification", "engineering"],
+    icon: "clipboard-check",
+    path: "./tools/requirements-manager/",
+    status: "beta",
+    physicsVersion: 1,
+    releaseDate: "2026-12-07T22:00:00Z"
   }
 
 ];
